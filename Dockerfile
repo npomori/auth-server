@@ -5,6 +5,12 @@
 FROM node:24-alpine AS base
 WORKDIR /app
 
+# ビルド時のコンパイラ並列数。本番ステージは別の FROM なので実行時には引き継がない
+# RAYON_NUM_THREADS: Vite / Rolldown と Prisma（Rust）
+# GOMAXPROCS: esbuild（Go）
+ENV RAYON_NUM_THREADS=2
+ENV GOMAXPROCS=2
+
 # pnpmのインストール
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
@@ -13,29 +19,29 @@ FROM base AS dependencies
 WORKDIR /app
 
 # package.jsonとロックファイルをコピー
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
 # 本番依存関係のインストール
-RUN pnpm install --frozen-lockfile --prod
+RUN nice -n 15 pnpm install --frozen-lockfile --prod
 
 # ビルドステージ
 FROM base AS build
 WORKDIR /app
 
 # package.jsonとロックファイルをコピー
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 
 # すべての依存関係（devDependencies含む）をインストール
-RUN pnpm install --frozen-lockfile
+RUN nice -n 15 pnpm install --frozen-lockfile
 
 # ソースコードをコピー
 COPY . .
 
 # Prisma Clientの生成
-RUN pnpm run db:generate
+RUN nice -n 15 pnpm run db:generate
 
 # Astroアプリケーションのビルド
-RUN pnpm run build
+RUN nice -n 15 pnpm run build
 
 # 本番ステージ
 FROM node:24-alpine AS production
