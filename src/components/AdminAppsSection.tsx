@@ -125,6 +125,7 @@ export default function AdminAppsSection() {
       setOrigin('')
       setRedirectUris('')
       setDefaultPermission('')
+      alert('アプリを登録しました')
       await load()
     } finally {
       setLoading(false)
@@ -144,6 +145,7 @@ export default function AdminAppsSection() {
       alert(result?.data?.error || 'アプリの更新に失敗しました')
       return
     }
+    alert('アプリを更新しました')
     await load()
   }
 
