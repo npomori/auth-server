@@ -51,6 +51,19 @@ describe('app host rules', () => {
     ).toBeNull()
   })
 
+  it('joins a path to the app origin and rejects a bare name or another host', () => {
+    expect(normalizeRedirectUri('/callback', 'https://app.example.com')).toBe(
+      'https://app.example.com/callback'
+    )
+    expect(normalizeRedirectUri('/auth/callback', 'http://app.localhost:4000')).toBe(
+      'http://app.localhost:4000/auth/callback'
+    )
+    expect(normalizeRedirectUri('callback', 'https://app.example.com')).toBeNull()
+    expect(normalizeRedirectUri('//evil.example/callback', 'https://app.example.com')).toBeNull()
+    expect(normalizeRedirectUri('/callback?next=1', 'https://app.example.com')).toBeNull()
+    expect(normalizeRedirectUri('/call\\back', 'https://app.example.com')).toBeNull()
+  })
+
   it('allows only a handoff path as the login return target', () => {
     const next = '/auth/handoff?app=posts&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcb&state=abc'
     expect(safeHandoffNext(next)).toBe(next)

@@ -199,8 +199,8 @@ Session / Invite / Reset / Magic のトークンは、平文のまま Cookie・U
 - `POST /email-changes/:userId/commit`（受信済みの記録にあるアドレスだけを書き、対象の全セッションを失効する。申請者と別人でもよい。確定直前に対象ロールを読み直し、manager は対象が `admin` なら拒否する）
 - `GET /stats`（ユーザー数と、有効な admin の人数）
 - `GET /apps` は各アプリに `defaultPermission`（`null` または `allow`）と `isAuthServer` を含める。認証サーバーの行は固定テキストで、値がある項目だけ出す
-- `POST /apps` は `id`、`name`、`origin`、`redirectUris`、`defaultPermission` を受け取る。`defaultPermission` は必須で `null` または `allow`。認証サーバー自身の ID は登録できない。ホストは親ドメイン自身か直下の1ラベルで、引き渡しと同じ規則で判定する
-- `PATCH /apps/:id` は、参加アプリでは `defaultPermission` を省略すると変えない。指定時は `null` または `allow`。`id` と `origin` は変更しない。認証サーバー自身への `PATCH` は拒否する
+- `POST /apps` は `id`、`name`、`origin`、`redirectUris`、`defaultPermission` を受け取る。`redirectUris` の各行は、そのアプリのオリジンと一致する絶対 URL、または `/` で始まり `//` ではないパス。パスは登録時にそのオリジンと結合し、絶対 URL として保存する。クエリ、フラグメント、バックスラッシュは使えない。正規化結果が同じ行は 1 件にまとめる。`defaultPermission` は必須で `null` または `allow`。認証サーバー自身の ID は登録できない。ホストは親ドメイン自身か直下の1ラベルで、引き渡しと同じ規則で判定する
+- `PATCH /apps/:id` は、参加アプリでは `defaultPermission` を省略すると変えない。指定時は `null` または `allow`。`redirectUris` は登録と同じ規則で、パスは既存のオリジンと結合して絶対 URL として保存する。`id` と `origin` は変更しない。認証サーバー自身への `PATCH` は拒否する
 - `DELETE /apps/:id` は認証サーバー自身を削除しない
 - `GET /grants` は参加アプリの例外行（`none` を含む）を返す。認証サーバー自身の行は返さない
 - `PUT /grants` は `userId`、`appId`、`permission`（`allow` または `none`）で upsert する。認証サーバー自身は拒否する

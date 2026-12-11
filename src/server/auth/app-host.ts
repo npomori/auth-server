@@ -55,10 +55,11 @@ export function originSchemeAllowed(origin: string, parentDomain: string): boole
 }
 
 export function normalizeRedirectUri(value: string, origin: string): string | null {
-  if (value.includes('?') || value.includes('#')) return null
+  if (value.includes('?') || value.includes('#') || value.includes('\\')) return null
+  const pathOnly = value.startsWith('/') && !value.startsWith('//')
   let url: URL
   try {
-    url = new URL(value)
+    url = pathOnly ? new URL(value, origin) : new URL(value)
   } catch {
     return null
   }

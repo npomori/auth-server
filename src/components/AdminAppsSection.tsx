@@ -221,7 +221,7 @@ export default function AdminAppsSection() {
             />
           </label>
           <label className="block text-sm text-gray-700 md:col-span-2">
-            戻り先 URL（1行に1件）
+            戻り先 URL（1行に1件。絶対 URL、または / で始まるパス）
             <textarea
               value={redirectUris}
               onChange={(e) => setRedirectUris(e.target.value)}
@@ -411,7 +411,7 @@ function AppEditor({
           />
         </label>
         <label className="block text-sm text-gray-700">
-          戻り先 URL
+          戻り先 URL（絶対 URL、または / で始まるパス）
           <textarea
             value={redirectUris}
             onChange={(e) => setRedirectUris(e.target.value)}

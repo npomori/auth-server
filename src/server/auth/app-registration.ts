@@ -39,7 +39,8 @@ function cleanRedirectUris(values: string[], origin: string): string[] | null {
   const cleaned: string[] = []
   for (const value of values) {
     const normalized = normalizeRedirectUri(value.trim(), origin)
-    if (!normalized || cleaned.includes(normalized)) return null
+    if (!normalized) return null
+    if (cleaned.includes(normalized)) continue
     cleaned.push(normalized)
   }
   return cleaned
